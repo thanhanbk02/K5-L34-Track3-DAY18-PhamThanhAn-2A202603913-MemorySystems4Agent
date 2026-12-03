@@ -1,0 +1,23 @@
+Offline benchmark; token counts are character-based estimates, not API billing.
+Recall and quality are averaged over recall questions only.
+Quality = 5 * matched expected strings / expected strings (empty expected: 0).
+Tokens, prompt load, and compactions include training and recall threads.
+Compact threshold: 600; recent messages kept: 4.
+
+## Standard benchmark
+
+Conversations: 10; training turns: 101; recall questions: 14.
+
+| Agent    |   Agent tokens only |   Prompt tokens processed |   Cross-session recall |   Response quality |   Memory growth (bytes) |   Compactions |
+|----------|---------------------|---------------------------|------------------------|--------------------|-------------------------|---------------|
+| Baseline |                3228 |                     16450 |                  0.000 |              0.000 |                       0 |             0 |
+| Advanced |                3630 |                     25643 |                  0.929 |              4.643 |                     523 |             0 |
+
+## Long-Context Stress benchmark
+
+Conversations: 1; training turns: 16; recall questions: 3.
+
+| Agent    |   Agent tokens only |   Prompt tokens processed |   Cross-session recall |   Response quality |   Memory growth (bytes) |   Compactions |
+|----------|---------------------|---------------------------|------------------------|--------------------|-------------------------|---------------|
+| Baseline |                2796 |                     23145 |                  0.000 |              0.000 |                       0 |             0 |
+| Advanced |                2791 |                      9813 |                  1.000 |              5.000 |                     457 |            17 |
