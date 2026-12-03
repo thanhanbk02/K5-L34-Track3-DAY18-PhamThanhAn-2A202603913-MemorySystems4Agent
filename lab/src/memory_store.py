@@ -176,7 +176,7 @@ def _extract_sentence_updates(sentence: str) -> dict[str, str]:
             r"như thế nào|phải không|đúng không)\b",
             lowered,
         )
-        or re.match(r"^(?:(?:bạn|mình)\s+)?(?:hãy\s+)?(?:nhắc lại|thử nhớ|nhớ lại)\b", lowered)
+        or re.search(r"\b(?:nhắc lại|thử nhớ|nhớ lại|nhớ giúp)\b", lowered)
     ):
         return {}
 
@@ -243,8 +243,7 @@ def _extract_sentence_updates(sentence: str) -> dict[str, str]:
         r"cách\s+giải\s+thích|mình\s+thích\s+cách\s+giải\s+thích)\b",
         lowered,
     ) and style_signal and re.search(
-        r"\b(?:muốn|thích|ưu\s+tiên|hãy|cứ|ngắn|gọn|bullet|rõ\s+ý|"
-        r"ví\s+dụ|cấu\s+trúc|lan\s+man|trade-off)\b",
+        r"\b(?:ngắn|gọn|bullet|rõ\s+ý|ví\s+dụ|cấu\s+trúc|lan\s+man|trade-off)\b",
         lowered,
     ) and not _is_negated_clause(sentence):
         updates["response_style"] = _clean_value(sentence)
@@ -306,12 +305,10 @@ def summarize_messages(messages: list[dict[str, str]], max_items: int = 6) -> st
     notes: list[str] = []
 
     for message in messages:
-        content = normalize_text(message.get("content", ""))
-        if not content:
-            continue
-
         if message.get("role") == "summary":
-            for line in content.splitlines():
+            # Preserve record boundaries in an earlier generated summary so
+            # facts and notes can be carried through repeated compactions.
+            for line in message.get("content", "").splitlines():
                 line = normalize_text(line)
                 if line.startswith("[fact] ") and ": " in line:
                     key, value = line[len("[fact] "):].split(": ", 1)
@@ -320,6 +317,10 @@ def summarize_messages(messages: list[dict[str, str]], max_items: int = 6) -> st
                     note = line[len("[note] "):]
                     if note and note not in notes:
                         notes.append(note)
+            continue
+
+        content = normalize_text(message.get("content", ""))
+        if not content:
             continue
 
         sentence_updates = extract_profile_updates(content)
